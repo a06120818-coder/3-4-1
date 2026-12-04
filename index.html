@@ -1,0 +1,955 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>三年級社會 3-4「學校與我」互動學習樂園</title>
+  <style>
+:root {
+  --bg: #FFFBF2;
+  --surface: #FFFFFF;
+  --primary: #F59E0B;
+  --primary-dark: #D97706;
+  --secondary: #0EA5E9;
+  --secondary-dark: #0284C7;
+  --mint: #10B981;
+  --mint-bg: #ECFDF5;
+  --coral: #F43F5E;
+  --coral-bg: #FFF1F2;
+  --purple: #8B5CF6;
+  --text: #1E293B;
+  --muted: #64748B;
+  --shadow: 0 10px 26px rgba(245, 158, 11, 0.14);
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: "Noto Sans TC", "Microsoft JhengHei", "PingFang TC", sans-serif;
+  background: var(--bg);
+  background-image: radial-gradient(#FDE68A 1.5px, transparent 1.5px);
+  background-size: 26px 26px;
+  color: var(--text);
+  line-height: 1.75;
+}
+#confetti-canvas {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 999;
+}
+header {
+  background: linear-gradient(135deg, #FEF3C7 0%, #E0F2FE 100%);
+  border-bottom: 4px solid #FCD34D;
+  padding: 14px 20px;
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  box-shadow: 0 4px 14px rgba(0,0,0,0.06);
+}
+.header-inner {
+  max-width: 1080px;
+  margin: 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.brand { display: flex; align-items: center; gap: 12px; }
+.brand-badge {
+  background: var(--primary);
+  color: #fff;
+  font-weight: 900;
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 1.05rem;
+  box-shadow: 0 3px 0 var(--primary-dark);
+}
+.brand h1 { margin: 0; font-size: 1.35rem; color: #0F172A; }
+.home-link { text-decoration: none; }
+.controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.ctrl-btn {
+  border: 2px solid #CBD5E1;
+  background: #fff;
+  color: var(--text);
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 0.92rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+.ctrl-btn.active { background: #FEF3C7; border-color: var(--primary); color: #92400E; }
+.star-pill {
+  background: #FEF9C3;
+  border: 2px solid #FACC15;
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-weight: 900;
+  color: #854D0E;
+  font-size: 1rem;
+  transition: transform 0.2s;
+}
+.star-pill.bump { transform: scale(1.18); }
+.combo-pill {
+  background: #FFE4E6;
+  border: 2px solid #FB7185;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-weight: 900;
+  color: #BE123C;
+  font-size: 0.92rem;
+  display: none;
+}
+
+.nav-tabs {
+  max-width: 1080px;
+  margin: 18px auto 0;
+  padding: 0 16px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.tab-btn {
+  flex: 1 1 170px;
+  border: 3px solid #E2E8F0;
+  background: #fff;
+  border-radius: 18px;
+  padding: 12px 14px;
+  font-size: 1.05rem;
+  font-weight: 800;
+  cursor: pointer;
+  color: #1E293B;
+  box-shadow: 0 4px 0 #E2E8F0;
+  transition: all 0.15s;
+}
+.tab-btn:hover { transform: translateY(-2px); }
+.tab-btn.active {
+  background: var(--secondary);
+  border-color: var(--secondary-dark);
+  color: #fff;
+  box-shadow: 0 4px 0 var(--secondary-dark);
+}
+
+main { max-width: 1080px; margin: 20px auto 60px; padding: 0 16px; }
+.panel { display: none; animation: fadeIn 0.25s ease; }
+.panel.active { display: block; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+.intro-banner {
+  background: linear-gradient(120deg, #E0F2FE, #ECFDF5);
+  border: 3px solid #7DD3FC;
+  border-radius: 22px;
+  padding: 16px 22px;
+  margin-bottom: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+/* 3D Flip Cards */
+.cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 18px;
+}
+.flip-card {
+  perspective: 1000px;
+  height: 270px;
+  cursor: pointer;
+}
+.flip-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transition: transform 0.55s cubic-bezier(0.4, 0.2, 0.2, 1);
+  transform-style: preserve-3d;
+}
+.flip-card.flipped .flip-inner { transform: rotateY(180deg); }
+.flip-front, .flip-back {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  border-radius: 22px;
+  padding: 18px;
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.flip-front {
+  background: linear-gradient(145deg, #FFFFFF, #FEF3C7);
+  border: 3px solid #FCD34D;
+  align-items: center;
+  text-align: center;
+  justify-content: center;
+  gap: 10px;
+}
+.flip-front .emoji { font-size: 3.1rem; }
+.flip-back {
+  background: #FFFFFF;
+  border: 3px solid #38BDF8;
+  transform: rotateY(180deg);
+}
+.flip-card.learned .flip-front {
+  background: linear-gradient(145deg, #ECFDF5, #D1FAE5);
+  border-color: #10B981;
+}
+.card-tag {
+  display: inline-block;
+  background: #FEF3C7;
+  color: #92400E;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 0.84rem;
+  font-weight: 800;
+}
+.btn {
+  border: none;
+  border-radius: 14px;
+  padding: 10px 16px;
+  font-size: 0.98rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: transform 0.1s;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.btn:active { transform: scale(0.96); }
+.btn-primary { background: var(--primary); color: #fff; box-shadow: 0 3px 0 var(--primary-dark); }
+.btn-blue { background: var(--secondary); color: #fff; box-shadow: 0 3px 0 var(--secondary-dark); }
+.btn-mint { background: var(--mint); color: #fff; box-shadow: 0 3px 0 #059669; }
+.btn-coral { background: var(--coral); color: #fff; box-shadow: 0 3px 0 #E11D48; }
+.btn-purple { background: var(--purple); color: #fff; box-shadow: 0 3px 0 #6D28D9; }
+.btn-outline { background: #fff; border: 2px solid #CBD5E1; color: var(--text); }
+.btn-sm { padding: 6px 12px; font-size: 0.88rem; border-radius: 10px; }
+
+.box {
+  background: #fff;
+  border: 3px solid #BAE6FD;
+  border-radius: 24px;
+  padding: 22px;
+  box-shadow: 0 8px 24px rgba(14, 165, 233, 0.1);
+  margin-bottom: 20px;
+}
+.scenario-opt {
+  display: block;
+  width: 100%;
+  text-align: left;
+  margin: 10px 0;
+  padding: 14px 18px;
+  border-radius: 16px;
+  border: 2px solid #CBD5E1;
+  background: #F8FAFC;
+  font-size: 1.05rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.scenario-opt:hover { background: #E0F2FE; border-color: #38BDF8; transform: translateX(4px); }
+.scenario-opt.correct { background: var(--mint-bg); border-color: var(--mint); color: #065F46; }
+.scenario-opt.wrong { background: var(--coral-bg); border-color: var(--coral); color: #9F1239; }
+
+.feedback-box {
+  margin-top: 12px;
+  padding: 14px 18px;
+  border-radius: 16px;
+  font-weight: 700;
+}
+.feedback-ok { background: var(--mint-bg); border: 2px solid var(--mint); color: #065F46; }
+.feedback-no { background: var(--coral-bg); border: 2px solid var(--coral); color: #9F1239; }
+
+/* Breathing & Thermometer */
+.thermo-wrap {
+  background: linear-gradient(135deg, #FFF7ED, #FEF2F2);
+  border: 2px solid #FDBA74;
+  border-radius: 20px;
+  padding: 18px;
+  margin-bottom: 16px;
+}
+.breath-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding: 18px;
+  background: linear-gradient(135deg, #EFF6FF, #F0FDF4);
+  border-radius: 20px;
+  border: 2px dashed #60A5FA;
+}
+.breath-circle {
+  width: 136px;
+  height: 136px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #93C5FD, #3B82F6);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.2rem;
+  font-weight: 900;
+  box-shadow: 0 0 0 10px rgba(59, 130, 246, 0.15);
+  transition: transform 3s ease-in-out, background 1s;
+}
+.breath-circle.inhale { transform: scale(1.26); background: radial-gradient(circle, #6EE7B7, #10B981); }
+.breath-circle.exhale { transform: scale(0.92); background: radial-gradient(circle, #93C5FD, #3B82F6); }
+
+/* Voting Booth */
+.vote-bar-bg { height: 20px; background: #E2E8F0; border-radius: 999px; overflow: hidden; margin-top: 6px; }
+.vote-bar-fill { height: 100%; background: linear-gradient(90deg, #F59E0B, #10B981); transition: width 0.35s; }
+
+/* Ordering Game */
+.order-list { display: flex; flex-direction: column; gap: 10px; margin: 14px 0; }
+.order-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  background: #F8FAFC;
+  border: 2px solid #CBD5E1;
+  border-radius: 16px;
+  padding: 12px 16px;
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+.order-btns { display: flex; gap: 6px; }
+
+/* Matching & Nine Grid */
+.match-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+@media (max-width: 640px) { .match-grid { grid-template-columns: 1fr; } }
+.match-col { display: flex; flex-direction: column; gap: 10px; }
+.match-btn {
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 2px solid #CBD5E1;
+  background: #fff;
+  font-size: 1.02rem;
+  font-weight: 700;
+  cursor: pointer;
+  text-align: left;
+  transition: all 0.15s;
+}
+.match-btn.selected { border-color: var(--secondary); background: #E0F2FE; transform: scale(1.02); }
+.match-btn.matched { border-color: var(--mint); background: var(--mint-bg); color: #065F46; cursor: default; }
+
+.nine-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  max-width: 540px;
+  margin: 16px auto;
+}
+.nine-cell {
+  background: #FFFBEB;
+  border: 3px solid #FCD34D;
+  border-radius: 18px;
+  padding: 16px 10px;
+  text-align: center;
+  font-weight: 800;
+  font-size: 1.05rem;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.nine-cell.center { background: #FEF08A; border-color: #F59E0B; cursor: default; }
+.nine-cell.lit { background: #D1FAE5; border-color: #10B981; color: #065F46; transform: scale(1.04); }
+
+/* Lightning Round / Greeting Game */
+.timer-track { height: 12px; background: #E2E8F0; border-radius: 999px; overflow: hidden; margin: 12px 0; }
+.timer-fill { height: 100%; background: linear-gradient(90deg, #10B981, #F59E0B, #F43F5E); transition: width 0.2s linear; }
+.stage-card {
+  background: linear-gradient(135deg, #FEF3C7, #E0F2FE);
+  border: 3px solid #38BDF8;
+  border-radius: 22px;
+  padding: 24px;
+  text-align: center;
+}
+.quiz-progress { height: 12px; background: #E2E8F0; border-radius: 999px; overflow: hidden; margin-bottom: 16px; }
+.quiz-bar { height: 100%; background: linear-gradient(90deg, #F59E0B, #10B981); transition: width 0.3s; }
+</style>
+</head>
+<body>
+  <canvas id="confetti-canvas"></canvas>
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <a href="../index.html" class="home-link"><span class="brand-badge" style="background:#0EA5E9;box-shadow:0 3px 0 #0284C7;">3-4</span></a>
+        <h1>學校與我互動學習樂園</h1>
+      </div>
+      <div class="controls">
+        <span id="combo-pill" class="combo-pill">🔥 連擊 x2</span>
+        <button id="btn-sfx" class="ctrl-btn active" onclick="toggleSound()">🔔 音效</button>
+        <div class="star-pill">⭐ <span id="star-count">0</span> 顆星星</div>
+      </div>
+    </div>
+  </header>
+
+  <nav class="nav-tabs">
+    <button class="tab-btn active" onclick="switchTab(0)">🃏 翻轉秘笈卡</button>
+    <button class="tab-btn" onclick="switchTab(1)">🚦 紅綠燈快手賽</button>
+    <button class="tab-btn" onclick="switchTab(2)">🤝 校園守護 & 九宮格</button>
+    <button class="tab-btn" onclick="switchTab(3)">🏆 小公民挑戰賽</button>
+  </nav>
+
+  <main>
+    <section class="panel active" id="panel-0">
+      <div class="intro-banner">
+        <div>
+          <h2 style="margin:0;">🃏 3D 翻轉秘笈卡！</h2>
+          <p style="margin:4px 0 0;">點一下卡片翻面看重點，聽聽語音朗讀，學會後按下「我學會了」集星星！</p>
+        </div>
+        <button class="btn btn-primary btn-sm" onclick="document.querySelectorAll('.flip-card').forEach(c=>c.classList.toggle('flipped'));sfxClick()">🔄 全部翻面</button>
+      </div>
+      <div class="cards-grid">
+        <div class="flip-card" id="card-c1" onclick="this.classList.toggle('flipped');sfxClick()">
+          <div class="flip-inner">
+            <div class="flip-front">
+              <span class="card-tag">課次一・分工合作</span>
+              <div class="emoji">🧹</div>
+              <h3 style="margin:0;font-size:1.25rem;">大家一起完成任務</h3>
+              <span style="font-size:0.88rem;color:var(--muted);font-weight:700;">👆 點一下翻開秘笈</span>
+            </div>
+            <div class="flip-back">
+              <div>
+                <span class="card-tag">課次一・分工合作</span>
+                <h4 style="margin:6px 0;font-size:1.1rem;">大家一起完成任務</h4>
+                <p style="margin:0;font-size:0.95rem;color:#334155;">打掃校園、彩繪牆面、收拾餐桶都需要同學分工合作。發揮自己的長處，以認真負責的態度盡一份心力，事情會更有效率！</p>
+              </div>
+              <div style="display:flex;justify-content:space-between;gap:6px;" onclick="event.stopPropagation()">
+                <button class="btn btn-outline btn-sm" onclick="speakText(CARD_PLAINS[0])">🔊 朗讀</button>
+                <button class="btn btn-mint btn-sm" onclick="markCard('c1', this)">⭐ 我學會了</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="flip-card" id="card-c2" onclick="this.classList.toggle('flipped');sfxClick()">
+          <div class="flip-inner">
+            <div class="flip-front">
+              <span class="card-tag">課次一・相互競爭</span>
+              <div class="emoji">🏊</div>
+              <h3 style="margin:0;font-size:1.25rem;">公平競爭一起進步</h3>
+              <span style="font-size:0.88rem;color:var(--muted);font-weight:700;">👆 點一下翻開秘笈</span>
+            </div>
+            <div class="flip-back">
+              <div>
+                <span class="card-tag">課次一・相互競爭</span>
+                <h4 style="margin:6px 0;font-size:1.1rem;">公平競爭一起進步</h4>
+                <p style="margin:0;font-size:0.95rem;color:#334155;">參加游泳接力或字音字形比賽時，競爭會帶來壓力，但也能讓我們表現能力、學習別人的優點，並激勵同伴、增加向心力！</p>
+              </div>
+              <div style="display:flex;justify-content:space-between;gap:6px;" onclick="event.stopPropagation()">
+                <button class="btn btn-outline btn-sm" onclick="speakText(CARD_PLAINS[1])">🔊 朗讀</button>
+                <button class="btn btn-mint btn-sm" onclick="markCard('c2', this)">⭐ 我學會了</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="flip-card" id="card-c3" onclick="this.classList.toggle('flipped');sfxClick()">
+          <div class="flip-inner">
+            <div class="flip-front">
+              <span class="card-tag">課次一・接受挑戰</span>
+              <div class="emoji">🎤</div>
+              <h3 style="margin:0;font-size:1.25rem;">不怕失敗再出發</h3>
+              <span style="font-size:0.88rem;color:var(--muted);font-weight:700;">👆 點一下翻開秘笈</span>
+            </div>
+            <div class="flip-back">
+              <div>
+                <span class="card-tag">課次一・接受挑戰</span>
+                <h4 style="margin:6px 0;font-size:1.1rem;">不怕失敗再出發</h4>
+                <p style="margin:0;font-size:0.95rem;color:#334155;">比賽輸了難過是正常的！我們可以像合唱團的同學一樣，討論失敗的原因、努力練習，就能把挫折變成下一次進步的寶貴經驗。</p>
+              </div>
+              <div style="display:flex;justify-content:space-between;gap:6px;" onclick="event.stopPropagation()">
+                <button class="btn btn-outline btn-sm" onclick="speakText(CARD_PLAINS[2])">🔊 朗讀</button>
+                <button class="btn btn-mint btn-sm" onclick="markCard('c3', this)">⭐ 我學會了</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="flip-card" id="card-c4" onclick="this.classList.toggle('flipped');sfxClick()">
+          <div class="flip-inner">
+            <div class="flip-front">
+              <span class="card-tag">課次二・性別平等</span>
+              <div class="emoji">🌈</div>
+              <h3 style="margin:0;font-size:1.25rem;">不受到性別限制</h3>
+              <span style="font-size:0.88rem;color:var(--muted);font-weight:700;">👆 點一下翻開秘笈</span>
+            </div>
+            <div class="flip-back">
+              <div>
+                <span class="card-tag">課次二・性別平等</span>
+                <h4 style="margin:6px 0;font-size:1.1rem;">不受到性別限制</h4>
+                <p style="margin:0;font-size:0.95rem;color:#334155;">每個人的興趣、情緒表達和工作選擇，都不應該因為男生或女生而受到限制。只要有能力與興趣，大家都有公平發展的機會！</p>
+              </div>
+              <div style="display:flex;justify-content:space-between;gap:6px;" onclick="event.stopPropagation()">
+                <button class="btn btn-outline btn-sm" onclick="speakText(CARD_PLAINS[3])">🔊 朗讀</button>
+                <button class="btn btn-mint btn-sm" onclick="markCard('c4', this)">⭐ 我學會了</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="flip-card" id="card-c5" onclick="this.classList.toggle('flipped');sfxClick()">
+          <div class="flip-inner">
+            <div class="flip-front">
+              <span class="card-tag">課次二・保護隱私</span>
+              <div class="emoji">🔒</div>
+              <h3 style="margin:0;font-size:1.25rem;">守住個人資料與祕密</h3>
+              <span style="font-size:0.88rem;color:var(--muted);font-weight:700;">👆 點一下翻開秘笈</span>
+            </div>
+            <div class="flip-back">
+              <div>
+                <span class="card-tag">課次二・保護隱私</span>
+                <h4 style="margin:6px 0;font-size:1.1rem;">守住個人資料與祕密</h4>
+                <p style="margin:0;font-size:0.95rem;color:#334155;">沒有經過同意，不可以翻看別人的鉛筆盒或物品。姓名、學校、電話、地址、身分證字號都是隱私，千萬不要為了遊戲點數隨便填寫在網站上！</p>
+              </div>
+              <div style="display:flex;justify-content:space-between;gap:6px;" onclick="event.stopPropagation()">
+                <button class="btn btn-outline btn-sm" onclick="speakText(CARD_PLAINS[4])">🔊 朗讀</button>
+                <button class="btn btn-mint btn-sm" onclick="markCard('c5', this)">⭐ 我學會了</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="flip-card" id="card-c6" onclick="this.classList.toggle('flipped');sfxClick()">
+          <div class="flip-inner">
+            <div class="flip-front">
+              <span class="card-tag">課次二・保護身體</span>
+              <div class="emoji">🛑</div>
+              <h3 style="margin:0;font-size:1.25rem;">認識身體的界線</h3>
+              <span style="font-size:0.88rem;color:var(--muted);font-weight:700;">👆 點一下翻開秘笈</span>
+            </div>
+            <div class="flip-back">
+              <div>
+                <span class="card-tag">課次二・保護身體</span>
+                <h4 style="margin:6px 0;font-size:1.1rem;">認識身體的界線</h4>
+                <p style="margin:0;font-size:0.95rem;color:#334155;">我們是身體的主人，隱私部位不可以隨意讓別人觀看或觸碰。遇到不喜歡的觸碰（就算是親友也一樣），要堅定說「不」，快跑離開並尋求協助！</p>
+              </div>
+              <div style="display:flex;justify-content:space-between;gap:6px;" onclick="event.stopPropagation()">
+                <button class="btn btn-outline btn-sm" onclick="speakText(CARD_PLAINS[5])">🔊 朗讀</button>
+                <button class="btn btn-mint btn-sm" onclick="markCard('c6', this)">⭐ 我學會了</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="flip-card" id="card-c7" onclick="this.classList.toggle('flipped');sfxClick()">
+          <div class="flip-inner">
+            <div class="flip-front">
+              <span class="card-tag">課次三・服務團體</span>
+              <div class="emoji">🩺</div>
+              <h3 style="margin:0;font-size:1.25rem;">感謝為我們服務的人</h3>
+              <span style="font-size:0.88rem;color:var(--muted);font-weight:700;">👆 點一下翻開秘笈</span>
+            </div>
+            <div class="flip-back">
+              <div>
+                <span class="card-tag">課次三・服務團體</span>
+                <h4 style="margin:6px 0;font-size:1.1rem;">感謝為我們服務的人</h4>
+                <p style="margin:0;font-size:0.95rem;color:#334155;">校長、老師、護理師、警衛、輔導室老師，還有衛生隊、愛心志工和導護志工隊，讓校園更安全快樂，我們要尊重配合並說謝謝！</p>
+              </div>
+              <div style="display:flex;justify-content:space-between;gap:6px;" onclick="event.stopPropagation()">
+                <button class="btn btn-outline btn-sm" onclick="speakText(CARD_PLAINS[6])">🔊 朗讀</button>
+                <button class="btn btn-mint btn-sm" onclick="markCard('c7', this)">⭐ 我學會了</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="flip-card" id="card-c8" onclick="this.classList.toggle('flipped');sfxClick()">
+          <div class="flip-inner">
+            <div class="flip-front">
+              <span class="card-tag">課次三・學校規範</span>
+              <div class="emoji">👋</div>
+              <h3 style="margin:0;font-size:1.25rem;">好學生與禮貌大改造</h3>
+              <span style="font-size:0.88rem;color:var(--muted);font-weight:700;">👆 點一下翻開秘笈</span>
+            </div>
+            <div class="flip-back">
+              <div>
+                <span class="card-tag">課次三・學校規範</span>
+                <h4 style="margin:6px 0;font-size:1.1rem;">好學生與禮貌大改造</h4>
+                <p style="margin:0;font-size:0.95rem;color:#334155;">使用圖書館要遵守規定、愛惜公物，發現公物損壞要報告師長。像丹鳳國小小朋友發起的「禮貌大改造」，主動跟志工打招呼讓校園更溫暖！</p>
+              </div>
+              <div style="display:flex;justify-content:space-between;gap:6px;" onclick="event.stopPropagation()">
+                <button class="btn btn-outline btn-sm" onclick="speakText(CARD_PLAINS[7])">🔊 朗讀</button>
+                <button class="btn btn-mint btn-sm" onclick="markCard('c8', this)">⭐ 我學會了</button>
+              </div>
+            </div>
+          </div>
+        </div></div>
+    </section>
+
+    <section class="panel" id="panel-1">
+      <div class="box" style="border-color:#F43F5E;">
+        <h2 style="margin-top:0;color:#BE123C;">⚡ 限時 30 秒：校門口禮貌與安全快手賽！</h2>
+        <p>丹鳳國小正在進行「禮貌大改造」！在 30 秒內快速判斷出現的行為是「🟢 可以做」還是「🔴 不可以」！</p>
+        <div id="blitz-area" class="stage-card">
+          <button class="btn btn-purple" onclick="startBlitz()">▶ 開始 30 秒快手挑戰</button>
+        </div>
+      </div>
+      <div class="intro-banner" style="background:linear-gradient(120deg,#FFF1F2,#FEF3C7);border-color:#FDA4AF;">
+        <div>
+          <h2 style="margin:0;">🚦 慢思細讀：隱私與身體安全紅綠燈</h2>
+          <p style="margin:4px 0 0;">讀一讀下面的情境，判斷綠燈「可以做」或紅燈「不可以」並看詳細解釋！</p>
+        </div>
+      </div>
+      
+        <div class="box" style="padding:16px 20px;margin-bottom:14px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+            <div style="font-size:1.08rem;font-weight:700;flex:1 1 280px;">1. 未經同意翻看同學的鉛筆盒</div>
+            <div style="display:flex;gap:8px;">
+              <button class="btn btn-mint btn-sm" onclick="checkLight(0, true)">🟢 可以做</button>
+              <button class="btn btn-coral btn-sm" onclick="checkLight(0, false)">🔴 不可以</button>
+            </div>
+          </div>
+          <div id="light-fb-0"></div>
+        </div>
+        <div class="box" style="padding:16px 20px;margin-bottom:14px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+            <div style="font-size:1.08rem;font-weight:700;flex:1 1 280px;">2. 在網路上填寫電話和地址來換遊戲點數</div>
+            <div style="display:flex;gap:8px;">
+              <button class="btn btn-mint btn-sm" onclick="checkLight(1, true)">🟢 可以做</button>
+              <button class="btn btn-coral btn-sm" onclick="checkLight(1, false)">🔴 不可以</button>
+            </div>
+          </div>
+          <div id="light-fb-1"></div>
+        </div>
+        <div class="box" style="padding:16px 20px;margin-bottom:14px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+            <div style="font-size:1.08rem;font-weight:700;flex:1 1 280px;">3. 同學沒經過我同意就抱我，我堅定說「請不要這樣，我不喜歡」</div>
+            <div style="display:flex;gap:8px;">
+              <button class="btn btn-mint btn-sm" onclick="checkLight(2, true)">🟢 可以做</button>
+              <button class="btn btn-coral btn-sm" onclick="checkLight(2, false)">🔴 不可以</button>
+            </div>
+          </div>
+          <div id="light-fb-2"></div>
+        </div>
+        <div class="box" style="padding:16px 20px;margin-bottom:14px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+            <div style="font-size:1.08rem;font-weight:700;flex:1 1 280px;">4. 在圖書館輕聲細語、愛惜書籍並按時歸還</div>
+            <div style="display:flex;gap:8px;">
+              <button class="btn btn-mint btn-sm" onclick="checkLight(3, true)">🟢 可以做</button>
+              <button class="btn btn-coral btn-sm" onclick="checkLight(3, false)">🔴 不可以</button>
+            </div>
+          </div>
+          <div id="light-fb-3"></div>
+        </div>
+        <div class="box" style="padding:16px 20px;margin-bottom:14px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+            <div style="font-size:1.08rem;font-weight:700;flex:1 1 280px;">5. 發現教室椅子壞掉了，主動報告老師處理</div>
+            <div style="display:flex;gap:8px;">
+              <button class="btn btn-mint btn-sm" onclick="checkLight(4, true)">🟢 可以做</button>
+              <button class="btn btn-coral btn-sm" onclick="checkLight(4, false)">🔴 不可以</button>
+            </div>
+          </div>
+          <div id="light-fb-4"></div>
+        </div>
+        <div class="box" style="padding:16px 20px;margin-bottom:14px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+            <div style="font-size:1.08rem;font-weight:700;flex:1 1 280px;">6. 上下學經過校門口時，不理會導護志工的指揮</div>
+            <div style="display:flex;gap:8px;">
+              <button class="btn btn-mint btn-sm" onclick="checkLight(5, true)">🟢 可以做</button>
+              <button class="btn btn-coral btn-sm" onclick="checkLight(5, false)">🔴 不可以</button>
+            </div>
+          </div>
+          <div id="light-fb-5"></div>
+        </div>
+        <div class="box" style="padding:16px 20px;margin-bottom:14px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+            <div style="font-size:1.08rem;font-weight:700;flex:1 1 280px;">7. 把同學的祕密到處告訴別人</div>
+            <div style="display:flex;gap:8px;">
+              <button class="btn btn-mint btn-sm" onclick="checkLight(6, true)">🟢 可以做</button>
+              <button class="btn btn-coral btn-sm" onclick="checkLight(6, false)">🔴 不可以</button>
+            </div>
+          </div>
+          <div id="light-fb-6"></div>
+        </div>
+        <div class="box" style="padding:16px 20px;margin-bottom:14px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+            <div style="font-size:1.08rem;font-weight:700;flex:1 1 280px;">8. 因為男生喜歡粉紅色或女生喜歡觀察昆蟲而笑他</div>
+            <div style="display:flex;gap:8px;">
+              <button class="btn btn-mint btn-sm" onclick="checkLight(7, true)">🟢 可以做</button>
+              <button class="btn btn-coral btn-sm" onclick="checkLight(7, false)">🔴 不可以</button>
+            </div>
+          </div>
+          <div id="light-fb-7"></div>
+        </div>
+    </section>
+
+    <section class="panel" id="panel-2">
+      <div class="box">
+        <h2 style="margin-top:0;color:#0369A1;">🤝 校園守護神連連看</h2>
+        <p>先點左邊的校園情況，再點右邊對應的服務人員或團體！</p>
+        <div class="match-grid">
+          <div class="match-col" id="match-left"></div>
+          <div class="match-col" id="match-right"></div>
+        </div>
+        <div id="match-fb" style="margin-top:12px;"></div>
+      </div>
+
+      <div class="box">
+        <h2 style="margin-top:0;color:#92400E;">🌟 受人歡迎的特點九宮格</h2>
+        <p>點亮你覺得自己做得到、或是想學習的好特點吧！（全點亮會有驚喜喔！）</p>
+        <div class="nine-grid"><div class="nine-cell" onclick="litCell(this, 0)">✨<br>認真</div><div class="nine-cell" onclick="litCell(this, 1)">✨<br>愛乾淨</div><div class="nine-cell" onclick="litCell(this, 2)">✨<br>負責</div><div class="nine-cell" onclick="litCell(this, 3)">✨<br>勇於認錯</div><div class="nine-cell center">🌟<br>受人歡迎的特點</div><div class="nine-cell" onclick="litCell(this, 5)">✨<br>誠實</div><div class="nine-cell" onclick="litCell(this, 6)">✨<br>樂於分享</div><div class="nine-cell" onclick="litCell(this, 7)">✨<br>熱心助人</div><div class="nine-cell" onclick="litCell(this, 8)">✨<br>謙虛</div></div>
+      </div>
+    </section>
+
+    <section class="panel" id="panel-3">
+      <div class="box" id="quiz-box"></div>
+    </section>
+  </main>
+
+  <script>
+    
+let soundOn = true;
+const AudioCtx = window.AudioContext || window.webkitAudioContext;
+let ctx = null;
+function playTone(freq, dur, type='sine', delay=0) {
+  if (!soundOn) return;
+  try {
+    if (!ctx) ctx = new AudioCtx();
+    const o = ctx.createOscillator();
+    const g = ctx.createGain();
+    o.type = type;
+    o.frequency.setValueAtTime(freq, ctx.currentTime + delay);
+    g.gain.setValueAtTime(0.12, ctx.currentTime + delay);
+    g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + delay + dur);
+    o.connect(g); g.connect(ctx.destination);
+    o.start(ctx.currentTime + delay);
+    o.stop(ctx.currentTime + delay + dur);
+  } catch(e) {}
+}
+function sfxOk() { playTone(523.25, 0.1); playTone(659.25, 0.12, 'sine', 0.08); playTone(783.99, 0.2, 'sine', 0.16); }
+function sfxNo() { playTone(280, 0.14, 'triangle'); playTone(210, 0.2, 'triangle', 0.1); }
+function sfxClick() { playTone(460, 0.05); }
+
+// Confetti effect
+function fireConfetti() {
+  const c = document.getElementById('confetti-canvas');
+  if (!c) return;
+  c.width = window.innerWidth;
+  c.height = window.innerHeight;
+  const x = c.getContext('2d');
+  const colors = ['#F59E0B','#10B981','#0EA5E9','#F43F5E','#8B5CF6'];
+  const parts = Array.from({length: 70}, () => ({
+    x: Math.random() * c.width,
+    y: -10 - Math.random() * 120,
+    vx: (Math.random() - 0.5) * 6,
+    vy: 3 + Math.random() * 5,
+    r: 5 + Math.random() * 6,
+    col: colors[Math.floor(Math.random() * colors.length)]
+  }));
+  let frame = 0;
+  function tick() {
+    x.clearRect(0, 0, c.width, c.height);
+    parts.forEach(p => {
+      p.x += p.vx; p.y += p.vy; p.vy += 0.12;
+      x.fillStyle = p.col;
+      x.fillRect(p.x, p.y, p.r, p.r * 0.7);
+    });
+    frame++;
+    if (frame < 110) requestAnimationFrame(tick);
+    else x.clearRect(0, 0, c.width, c.height);
+  }
+  tick();
+}
+
+function toggleSound() {
+  soundOn = !soundOn;
+  document.getElementById('btn-sfx').classList.toggle('active', soundOn);
+}
+function speakText(text) {
+  if (!('speechSynthesis' in window)) return;
+  window.speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = 'zh-TW';
+  u.rate = 0.94;
+  window.speechSynthesis.speak(u);
+}
+
+let stars = 0, combo = 0;
+const earnedKeys = new Set();
+function addStar(key, amount=1) {
+  if (key && earnedKeys.has(key)) return;
+  if (key) earnedKeys.add(key);
+  stars += amount;
+  const el = document.getElementById('star-count');
+  el.textContent = stars;
+  const pill = el.parentElement;
+  pill.classList.add('bump');
+  setTimeout(() => pill.classList.remove('bump'), 220);
+}
+function updateCombo(ok) {
+  const cp = document.getElementById('combo-pill');
+  if (!cp) return;
+  if (ok) {
+    combo++;
+    if (combo >= 2) {
+      cp.style.display = 'inline-block';
+      cp.textContent = '🔥 連擊 x' + combo;
+    }
+  } else {
+    combo = 0;
+    cp.style.display = 'none';
+  }
+}
+
+function switchTab(idx) {
+  sfxClick();
+  document.querySelectorAll('.tab-btn').forEach((b, i) => b.classList.toggle('active', i === idx));
+  document.querySelectorAll('.panel').forEach((p, i) => p.classList.toggle('active', i === idx));
+}
+
+    const CARD_PLAINS = ["大家一起完成任務。打掃校園、彩繪牆面、收拾餐桶都需要同學分工合作。發揮自己的長處，以認真負責的態度盡一份心力，事情會更有效率！", "公平競爭一起進步。參加游泳接力或字音字形比賽時，競爭會帶來壓力，但也能讓我們表現能力、學習別人的優點，並激勵同伴、增加向心力！", "不怕失敗再出發。比賽輸了難過是正常的！我們可以像合唱團的同學一樣，討論失敗的原因、努力練習，就能把挫折變成下一次進步的寶貴經驗。", "不受到性別限制。每個人的興趣、情緒表達和工作選擇，都不應該因為男生或女生而受到限制。只要有能力與興趣，大家都有公平發展的機會！", "守住個人資料與祕密。沒有經過同意，不可以翻看別人的鉛筆盒或物品。姓名、學校、電話、地址、身分證字號都是隱私，千萬不要為了遊戲點數隨便填寫在網站上！", "認識身體的界線。我們是身體的主人，隱私部位不可以隨意讓別人觀看或觸碰。遇到不喜歡的觸碰（就算是親友也一樣），要堅定說「不」，快跑離開並尋求協助！", "感謝為我們服務的人。校長、老師、護理師、警衛、輔導室老師，還有衛生隊、愛心志工和導護志工隊，讓校園更安全快樂，我們要尊重配合並說謝謝！", "好學生與禮貌大改造。使用圖書館要遵守規定、愛惜公物，發現公物損壞要報告師長。像丹鳳國小小朋友發起的「禮貌大改造」，主動跟志工打招呼讓校園更溫暖！"];
+    const LIGHT_META = [{"ok": false, "exp": "這是侵犯他人隱私的行為！一定要經過同意才可以看喔。", "txt": "未經同意翻看同學的鉛筆盒"}, {"ok": false, "exp": "不可以！個資隨便填在網站上，遊戲帳號或身分可能會被盜用。", "txt": "在網路上填寫電話和地址來換遊戲點數"}, {"ok": true, "exp": "做得好！我們是身體的主人，要勇敢堅定地保護自己的身體界線。", "txt": "同學沒經過我同意就抱我，我堅定說「請不要這樣，我不喜歡」"}, {"ok": true, "exp": "太棒了！遵守圖書館規定，能維護下一位使用者的權利。", "txt": "在圖書館輕聲細語、愛惜書籍並按時歸還"}, {"ok": true, "exp": "負責任的好表現！愛惜公物並主動通報可以保護大家的安全。", "txt": "發現教室椅子壞掉了，主動報告老師處理"}, {"ok": false, "exp": "志工隊辛苦維護大家的安全，我們要感謝並聽從指導喔！", "txt": "上下學經過校門口時，不理會導護志工的指揮"}, {"ok": false, "exp": "每個人都有守護自己祕密的權利，不可以隨意討論他人的隱私。", "txt": "把同學的祕密到處告訴別人"}, {"ok": false, "exp": "每個人的興趣和喜好都不應受到性別限制，要學會尊重與包容！", "txt": "因為男生喜歡粉紅色或女生喜歡觀察昆蟲而笑他"}];
+
+    function markCard(id, btn) {
+      const el = document.getElementById('card-' + id);
+      if (!el.classList.contains('learned')) {
+        el.classList.add('learned');
+        btn.textContent = '✅ 已學會';
+        sfxOk();
+        addStar('card-' + id, 1);
+      }
+    }
+
+    // 30s Lightning Blitz
+    let blitzTimer = null, blitzLeft = 30, blitzIdx = 0, blitzScore = 0;
+    function startBlitz() {
+      if (blitzTimer) clearInterval(blitzTimer);
+      blitzLeft = 30; blitzIdx = 0; blitzScore = 0;
+      sfxClick();
+      renderBlitz();
+      blitzTimer = setInterval(() => {
+        blitzLeft--;
+        const fill = document.getElementById('blitz-fill');
+        const txt = document.getElementById('blitz-sec');
+        if (fill) fill.style.width = (blitzLeft / 30 * 100) + '%';
+        if (txt) txt.textContent = blitzLeft;
+        if (blitzLeft <= 0) {
+          clearInterval(blitzTimer);
+          fireConfetti();
+          sfxOk();
+          addStar('blitz-finish', 3);
+          document.getElementById('blitz-area').innerHTML = `
+            <h3 style="margin:0;">⏰ 時間到！快手得分：${blitzScore} 分！</h3>
+            <p>獲得 3 顆星星！</p>
+            <button class="btn btn-purple" onclick="startBlitz()">🔄 再挑戰一次</button>`;
+        }
+      }, 1000);
+    }
+    function renderBlitz() {
+      const item = LIGHT_META[blitzIdx % LIGHT_META.length];
+      document.getElementById('blitz-area').innerHTML = `
+        <div style="display:flex;justify-content:space-between;font-weight:900;">
+          <span>⏱️ 剩餘 <span id="blitz-sec">${blitzLeft}</span> 秒</span>
+          <span>🎯 得分：${blitzScore}</span>
+        </div>
+        <div class="timer-track"><div id="blitz-fill" class="timer-fill" style="width:${blitzLeft/30*100}%"></div></div>
+        <p style="font-size:1.2rem;font-weight:800;margin:14px 0;">${item.txt}</p>
+        <div style="display:flex;justify-content:center;gap:14px;">
+          <button class="btn btn-mint" onclick="ansBlitz(true)">🟢 可以做</button>
+          <button class="btn btn-coral" onclick="ansBlitz(false)">🔴 不可以</button>
+        </div>`;
+    }
+    function ansBlitz(choice) {
+      const item = LIGHT_META[blitzIdx % LIGHT_META.length];
+      const ok = (choice === item.ok);
+      updateCombo(ok);
+      if (ok) { blitzScore += 10; sfxOk(); } else { sfxNo(); }
+      blitzIdx++;
+      renderBlitz();
+    }
+
+    function checkLight(idx, userChoice) {
+      const { ok: actualOk, exp: expHtml } = LIGHT_META[idx];
+      const ok = (userChoice === actualOk);
+      updateCombo(ok);
+      document.getElementById('light-fb-' + idx).innerHTML = '<div class="feedback-box ' + (ok ? 'feedback-ok' : 'feedback-no') + '">' + (ok ? '🌟 ' : '💡 ') + expHtml + '</div>';
+      if (ok) { sfxOk(); addStar('light-' + idx, 1); } else { sfxNo(); }
+    }
+
+    const PAIRS = [{"l": "在操場跌倒受傷了", "r": "健康中心護理師", "k": 0}, {"l": "維護校園門禁與巡邏安全", "r": "學校警衛", "k": 1}, {"l": "處理資源回收、減少垃圾量", "r": "學生衛生隊", "k": 2}, {"l": "整理圖書館的書籍", "r": "愛心志工", "k": 3}, {"l": "協助上下學的交通安全", "r": "導護志工隊", "k": 4}, {"l": "遇到學習或心情上的困擾", "r": "輔導室老師", "k": 5}];
+    let selL = null, matchedCount = 0;
+    function initMatch() {
+      const left = [...PAIRS];
+      const right = [...PAIRS].sort(() => Math.random() - 0.5);
+      document.getElementById('match-left').innerHTML = left.map(p => `<button class="match-btn" data-k="${p.k}" onclick="pickLeft(this)">${p.l}</button>`).join('');
+      document.getElementById('match-right').innerHTML = right.map(p => `<button class="match-btn" data-k="${p.k}" onclick="pickRight(this)">${p.r}</button>`).join('');
+    }
+    function pickLeft(btn) {
+      if (btn.classList.contains('matched')) return;
+      sfxClick();
+      document.querySelectorAll('#match-left .match-btn').forEach(b => b.classList.remove('selected'));
+      btn.classList.add('selected');
+      selL = btn;
+    }
+    function pickRight(btn) {
+      if (btn.classList.contains('matched') || !selL) return;
+      if (selL.dataset.k === btn.dataset.k) {
+        selL.classList.remove('selected');
+        selL.classList.add('matched');
+        btn.classList.add('matched');
+        selL = null;
+        matchedCount++;
+        sfxOk();
+        addStar('match-' + matchedCount, 1);
+        if (matchedCount === PAIRS.length) {
+          fireConfetti();
+          document.getElementById('match-fb').innerHTML = '<div class="feedback-box feedback-ok">🎉 全部配對成功！你最認識校園裡的服務天使！</div>';
+        }
+      } else {
+        sfxNo();
+        document.getElementById('match-fb').innerHTML = '<div class="feedback-box feedback-no">🤔 再想一想，這位服務人員負責什麼工作呢？</div>';
+      }
+    }
+
+    function litCell(el, idx) {
+      el.classList.toggle('lit');
+      sfxOk();
+      addStar('nine-' + idx, 1);
+      if (document.querySelectorAll('.nine-cell.lit').length === 8) fireConfetti();
+    }
+
+    const QUIZ = [{"q": "學校裡像「打掃校園、收拾餐桶」這些事，怎麼做最有效率？", "q_plain": "學校裡像「打掃校園、收拾餐桶」這些事，怎麼做最有效率？", "opts": ["大家分工合作、彼此配合", "全部推給班長做", "誰先做完誰就贏"], "ans": 0, "exp": "團體的事情應該不分你我、分工合作，發揮長處更有效率完成。"}, {"q": "下列哪一項活動「同時包含合作與競爭」？", "q_plain": "下列哪一項活動「同時包含合作與競爭」？", "opts": ["游泳接力比賽", "自己在家看書", "一個人睡午覺"], "ans": 0, "exp": "班級接力比賽需要隊友彼此分工合作，同時也與其他班級公平競爭！"}, {"q": "合唱比賽輸了覺得很難過，下列哪個做法最正確？", "q_plain": "合唱比賽輸了覺得很難過，下列哪個做法最正確？", "opts": ["討論失敗的原因並努力練習", "怪罪同學唱得不好", "以後再也不參加比賽"], "ans": 0, "exp": "思考失敗的原因並改進練習，能把挫折變成寶貴的經驗！"}, {"q": "關於「性別平等」，下列哪一個想法是正確的？", "q_plain": "關於「性別平等」，下列哪一個想法是正確的？", "opts": ["選擇工作和興趣可以依照能力，不受性別限制", "女生不能當警察", "男生不能哭或表達難過"], "ans": 0, "exp": "每個人都可以表達情緒、選擇喜歡的工作，不應受性別限制。"}, {"q": "網站跳出「填寫身分證字號和地址就送遊戲寶物」，應該怎麼辦？", "q_plain": "網站跳出「填寫身分證字號和地址就送遊戲寶物」，應該怎麼辦？", "opts": ["不要填寫，因為個資可能被盜用", "趕快填寫拿寶物", "填寫同學的資料"], "ans": 0, "exp": "姓名、身分證字號、地址、電話都是個人隱私，不可隨便填在網站上！"}, {"q": "當別人未經同意觸碰你的身體讓你覺得不舒服時，應該怎麼做？", "q_plain": "當別人未經同意觸碰你的身體讓你覺得不舒服時，應該怎麼做？", "opts": ["堅定說「不」，快跑離開並尋求協助", "因為是認識的人就算了", "躲起來不告訴任何人"], "ans": 0, "exp": "就算對方是熟悉的親友，也要保護身體界線，堅定拒絕並找大人幫忙！"}, {"q": "在學校受傷時，應該到哪裡請護理師包紮傷口？", "q_plain": "在學校受傷時，應該到哪裡請護理師包紮傷口？", "opts": ["健康中心", "圖書館", "警衛室"], "ans": 0, "exp": "健康中心有護理師可以幫忙檢查和包紮傷口喔！"}, {"q": "發現學校的公物損壞時，學生應該怎麼做？", "q_plain": "發現學校的公物損壞時，學生應該怎麼做？", "opts": ["主動報告師長協助處理", "假裝沒看到趕快離開", "繼續用力把它弄壞"], "ans": 0, "exp": "愛惜公物、發現損壞主動報告師長，是負責任的好學生表現！"}, {"q": "新北市丹鳳國小的小朋友參加 DFC 挑戰，發起「禮貌大改造」，主要是想改善什麼？", "q_plain": "新北市丹鳳國小的小朋友參加 DFC 挑戰，發起「禮貌大改造」，主要是想改善什麼？", "opts": ["主動跟量體溫的志工打招呼", "增加學校的點心時間", "取消打掃工作"], "ans": 0, "exp": "他們發現同學常忘記跟志工打招呼，透過海報、標語和廣播推廣校園禮貌！"}, {"q": "下列哪一個「不是」九宮格中受人歡迎的特點？", "q_plain": "下列哪一個「不是」九宮格中受人歡迎的特點？", "opts": ["愛計較又愛生氣", "熱心助人與誠實", "勇於認錯與負責"], "ans": 0, "exp": "認真、愛乾淨、負責、勇於認錯、誠實、樂於分享、熱心助人、謙虛才是受人歡迎的特點喔！"}];
+    let qIdx = 0, qScore = 0, qAnswered = false;
+    function renderQuiz() {
+      const box = document.getElementById('quiz-box');
+      if (qIdx >= QUIZ.length) {
+        if (qScore >= 8) fireConfetti();
+        box.innerHTML = `
+          <div style="text-align:center;padding:20px;">
+            <div style="font-size:3.5rem;">🏆</div>
+            <h2>恭喜完成挑戰賽！</h2>
+            <p style="font-size:1.3rem;font-weight:800;">你的分數：${qScore} / ${QUIZ.length}</p>
+            <button class="btn btn-primary" onclick="qIdx=0;qScore=0;renderQuiz()">🔄 再試一次</button>
+          </div>`;
+        return;
+      }
+      const cur = QUIZ[qIdx];
+      qAnswered = false;
+      const pct = Math.round((qIdx / QUIZ.length) * 100);
+      box.innerHTML = `
+        <div class="quiz-progress"><div class="quiz-bar" style="width:${pct}%"></div></div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <span class="card-tag">第 ${qIdx + 1} / ${QUIZ.length} 題</span>
+          <button class="btn btn-outline btn-sm" onclick="speakText(${JSON.stringify(cur.q_plain)})">🔊 朗讀</button>
+        </div>
+        <h3 style="font-size:1.25rem;margin:8px 0 14px;">${cur.q}</h3>
+        <div id="q-opts">${cur.opts.map((o, i) => `<button class="scenario-opt" onclick="answerQuiz(${i}, this)">${o}</button>`).join('')}</div>
+        <div id="q-fb"></div>
+        <div id="q-next" style="margin-top:14px;display:none;">
+          <button class="btn btn-blue" onclick="qIdx++;renderQuiz()">下一題 ➡</button>
+        </div>`;
+    }
+    function answerQuiz(i, btn) {
+      if (qAnswered) return;
+      qAnswered = true;
+      const cur = QUIZ[qIdx];
+      const ok = (i === cur.ans);
+      const btns = document.querySelectorAll('#q-opts .scenario-opt');
+      btns[cur.ans].classList.add('correct');
+      if (!ok) btn.classList.add('wrong');
+      updateCombo(ok);
+      if (ok) { qScore++; sfxOk(); addStar('q-' + qIdx, 1); } else { sfxNo(); }
+      document.getElementById('q-fb').innerHTML = `<div class="feedback-box ${ok ? 'feedback-ok' : 'feedback-no'}">${ok ? '🎉 ' : '💡 '}${cur.exp}</div>`;
+      document.getElementById('q-next').style.display = 'block';
+    }
+    initMatch();
+    renderQuiz();
+  </script>
+</body>
+</html>
